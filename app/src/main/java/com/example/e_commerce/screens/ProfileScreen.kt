@@ -1,35 +1,33 @@
 package com.example.e_commerce.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.e_commerce.components.BottomBar
 import com.example.e_commerce.navigation.Screen
+import com.example.e_commerce.viewmodel.AppViewModel
 
 @Composable
-fun ProfileScreen(navController: NavController) {
+fun ProfileScreen(
+    navController: NavController,
+    viewModel: AppViewModel
+) {
+    val user by viewModel.currentUser.collectAsState(initial = null)
 
     Scaffold(
-        bottomBar = { BottomBar(navController, currentRoute = "profile") }
+        bottomBar = {
+            BottomBar(navController, currentRoute = Screen.Profile.route)
+        }
     ) { paddingValues ->
 
         Column(
@@ -40,6 +38,7 @@ fun ProfileScreen(navController: NavController) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
+            // ===== AVATAR (OLD UI) =====
             Box(
                 modifier = Modifier
                     .size(120.dp)
@@ -48,7 +47,9 @@ fun ProfileScreen(navController: NavController) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "I",
+                    text = user?.fullName
+                        ?.firstOrNull()
+                        ?.uppercase() ?: "?",
                     fontSize = 40.sp,
                     color = Color.White
                 )
@@ -56,19 +57,37 @@ fun ProfileScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Text(text = "inoubi", fontSize = 22.sp)
+            // ===== NAME =====
+            Text(
+                text = user?.fullName ?: "No user",
+                fontSize = 22.sp,
+                fontFamily = FontFamily.Serif
+            )
+
             Spacer(modifier = Modifier.height(8.dp))
 
-            Text(text = "Email: oussama@example.com", fontSize = 15.sp, color = Color.Gray)
+            // ===== EMAIL =====
+            Text(
+                text = "Email: ${user?.email ?: ""}",
+                fontSize = 15.sp,
+                color = Color.Gray
+            )
 
             Spacer(modifier = Modifier.height(40.dp))
 
+            // ===== LOGOUT BUTTON =====
             Button(
-                onClick = { navController.navigate(Screen.Login.route) },
-                shape = RoundedCornerShape(12.dp),
+                onClick = {
+                    viewModel.logout {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0)
+                        }
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFE68A1E)
                 )
@@ -79,13 +98,70 @@ fun ProfileScreen(navController: NavController) {
     }
 }
 
-/*
-@Composable
-fun Column(
-    modifier: ERROR,
-    horizontalAlignment: Alignment.Horizontal,
-    content: @Composable () -> Button
+/*@Composable
+fun ProfileScreen(
+    navController: NavController,
+    viewModel: AppViewModel
 ) {
-    TODO("Not yet implemented")
+    val user by viewModel.currentUser.collectAsState(initial = null)
+
+    Scaffold(
+        bottomBar = {
+            BottomBar(navController, currentRoute = Screen.Profile.route)
+        }
+    ) { padding ->
+
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .padding(24.dp)
+        ) {
+
+            Text(
+                text = user?.fullName
+                    ?.firstOrNull()
+                    ?.uppercase() ?: "?",
+                fontSize = 40.sp,
+                color = Color.White
+            )
+
+
+            Spacer(modifier = Modifier.height(20.dp))
+            Text(
+                text = user?.fullName ?: "No user",
+                fontSize = 22.sp,
+                fontFamily = FontFamily.Serif
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Email: ${user?.email ?: ""}",
+                fontSize = 15.sp,
+                color = Color.Gray
+            )
+        }
+        Button(
+            onClick = {
+                viewModel.logout {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0)
+                    }
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFE68A1E)
+            )
+        ) {
+            Text("Log Out", fontSize = 16.sp)
+        }
+
+    }
 }*/
+
+
 

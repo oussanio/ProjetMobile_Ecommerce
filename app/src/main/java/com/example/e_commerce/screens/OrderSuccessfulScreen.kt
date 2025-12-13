@@ -63,7 +63,7 @@ fun OrderSuccessfulScreen(navController: NavController) {
         Button(
             onClick = {
                 // Navigate back to home
-                navController.navigate(Screen.HomeScreen.route) {
+                navController.navigate(Screen.Home.route) {
                     popUpTo(Screen.ProductList.route) { inclusive = true }
                 }
             },

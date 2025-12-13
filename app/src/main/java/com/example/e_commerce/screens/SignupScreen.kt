@@ -1,8 +1,5 @@
 package com.example.e_commerce.screens
 
-
-
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,18 +10,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.e_commerce.navigation.Screen
-
+import com.example.e_commerce.viewmodel.AppViewModel
 
 @Composable
-fun SignupScreen(navController: NavController) {
+fun SignupScreen(
+    navController: NavController,
+    viewModel: AppViewModel
+) {
 
-    // NULLABLE VARIABLES
+    // NULLABLE VARIABLES (as requested in the assignment)
     var fullName: String? by remember { mutableStateOf(null) }
     var email: String? by remember { mutableStateOf(null) }
     var password: String? by remember { mutableStateOf(null) }
@@ -39,6 +38,7 @@ fun SignupScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        // 🔙 Back + Title
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -62,6 +62,7 @@ fun SignupScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(40.dp))
 
+        // Full Name (nullable)
         TextField(
             value = fullName ?: "",
             onValueChange = { fullName = it },
@@ -77,6 +78,7 @@ fun SignupScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(20.dp))
 
+        // Email
         TextField(
             value = email ?: "",
             onValueChange = { email = it },
@@ -92,6 +94,7 @@ fun SignupScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(20.dp))
 
+        // Password (not stored, just validated)
         TextField(
             value = password ?: "",
             onValueChange = { password = it },
@@ -107,25 +110,30 @@ fun SignupScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(30.dp))
 
+        // ❌ Error message
         if (errorMessage.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = errorMessage,
                 color = Color.Red,
                 fontSize = 14.sp
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(10.dp))
         }
 
+        // ✅ SIGN UP BUTTON
         Button(
             onClick = {
-                if (!email.isNullOrBlank() && !password.isNullOrBlank()) {
-                    navController.navigate(Screen.HomeScreen.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
-                    }
-                    errorMessage = "" // clear message if successful
+                if (email.isNullOrBlank() || password.isNullOrBlank()) {
+                    errorMessage = "Please enter email and password"
                 } else {
-                    errorMessage = "Please enter both email and password"
+                    viewModel.signup(
+                        email = email!!,
+                        fullName = fullName
+                    ) {
+                        navController.navigate(Screen.Home.route) {
+                            popUpTo(Screen.Signup.route) { inclusive = true }
+                        }
+                    }
                 }
             },
             modifier = Modifier
@@ -141,6 +149,7 @@ fun SignupScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(20.dp))
 
+        // 🔁 Go to Login
         Text(
             text = "Already have an account? Log In",
             fontSize = 14.sp,
@@ -155,113 +164,3 @@ fun SignupScreen(navController: NavController) {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*
-@Composable
-fun SignUpScreen(navController: NavController) {
-
-    var username: String? by remember { mutableStateOf(null) }
-    var email: String? by remember { mutableStateOf(null) }
-    var password: String? by remember { mutableStateOf(null) }
-
-    var errorMessage by remember { mutableStateOf("") }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
-
-        Text(
-            text = "Sign Up",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(bottom = 24.dp)
-        )
-
-        // USERNAME
-        OutlinedTextField(
-            value = username ?: "",
-            onValueChange = { username = it },
-            label = { Text("Username") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // EMAIL
-        OutlinedTextField(
-            value = email ?: "",
-            onValueChange = { email = it },
-            label = { Text("Email") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // PASSWORD
-        OutlinedTextField(
-            value = password ?: "",
-            onValueChange = { password = it },
-            label = { Text("Password") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // ERROR MESSAGE
-        if (errorMessage.isNotEmpty()) {
-            Text(
-                text = errorMessage,
-                color = Color.Red,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-        }
-
-        // SIGN UP BUTTON
-        Button(
-            onClick = {
-                if (username.isNullOrEmpty() ||
-                    email.isNullOrEmpty() ||
-                    password.isNullOrEmpty()
-                ) {
-                    errorMessage = "Please fill all fields"
-                } else {
-                    errorMessage = ""
-                    navController.navigate("home")
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text("Sign Up")
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Already have an account? Login
-        TextButton(onClick = { navController.navigate("login") }) {
-            Text("Already have an account? Login")
-        }
-    }
-}
-*/

@@ -1,80 +1,173 @@
 package com.example.e_commerce.screens
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.outlined.List
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.*
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.e_commerce.R
+import coil.compose.AsyncImage
+import com.example.e_commerce.components.BottomBar
+import com.example.e_commerce.navigation.Screen
+import com.example.e_commerce.viewmodel.AppViewModel
 
 @Composable
-fun ProductListScreen(navController: NavController) {
+fun ProductListScreen(
+    navController: NavController,
+    viewModel: AppViewModel
+) {
+    val products by viewModel.products.collectAsState()
 
     Scaffold(
         bottomBar = {
-            BottomBar(navController, currentRoute = "products")
+            BottomBar(navController, currentRoute = Screen.ProductList.route)
         }
-    ) { paddingValues ->
-        Column(Modifier.padding(paddingValues)) {
-            ProductListScreenContent(navController = navController)   // ✅ PASS navController
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .padding(16.dp)
+        ) {
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { navController.popBackStack() }) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "back")
+                }
+                Text(
+                    "Products",
+                    fontSize = 20.sp,
+                    fontFamily = FontFamily.Serif
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                items(products) { product ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                navController.navigate(
+                                    Screen.ProductDetail.createRoute(product.id.toString())
+                                )
+                            }
+                    ) {
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(product.title, fontFamily = FontFamily.Serif)
+                            Text("${product.price} $", fontSize = 14.sp)
+                        }
+
+                        AsyncImage(
+                            model = product.image,
+                            contentDescription = product.title,
+                            modifier = Modifier
+                                .size(90.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
 
+// -----------------------------------------------------------------------------------------------
+// CONTENT
+// -----------------------------------------------------------------------------------------------
+/*@Composable
+fun ProductListScreen(
+    navController: NavController,
+    viewModel: AppViewModel
+) {
+    val products by viewModel.products.collectAsState()
+
+    Scaffold(
+        bottomBar = {
+            BottomBar(navController, currentRoute = Screen.ProductList.route)
+        }
+    ) { paddingValues ->
+
+        LazyColumn(
+            modifier = Modifier
+                .padding(paddingValues)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            items(products) { product ->
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            navController.navigate(
+                                Screen.ProductDetail.createRoute(product.id.toString())
+                            )
+                        }
+                ) {
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            product.title,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        Text(
+                            product.description,
+                            maxLines = 2,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+
+                        Spacer(Modifier.height(6.dp))
+
+                        Text(
+                            "$${product.price}",
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Spacer(Modifier.width(12.dp))
+
+                    AsyncImage(
+                        model = product.image,
+                        contentDescription = product.title,
+                        modifier = Modifier
+                            .size(100.dp)
+                            .clip(RoundedCornerShape(12.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+            }
+        }
+    }
+}
 
 @Composable
-fun ProductListScreenContent(navController: NavController, modifier: Modifier = Modifier) {
+fun ProductListScreenContent(
+    navController: NavController,
+    viewModel: AppViewModel,
+    modifier: Modifier = Modifier
+) {
+    val products by viewModel.products.collectAsState()
 
     val categories = listOf("All", "String", "Drums", "Wind instruments")
     var selectedCategory by remember { mutableStateOf("All") }
 
-    val products = listOf(
-        Product(
-            name = "Handcrafted Oud",
-            description = "A traditional Middle Eastern string instrument...",
-            price = "$499",
-            imageRes = R.drawable.oud
-        ),
-        Product(
-            name = "Tabla",
-            description = "A pair of hand drums used in Hindustani classical music.",
-            price = "$199",
-            imageRes = R.drawable.tabla
-        ),
-        Product(
-            name = "Tanpura",
-            description = "A long-necked plucked string instrument used to provide a drone.",
-            price = "$399",
-            imageRes = R.drawable.tanpura
-        )
-    )
+    // ❗ Fake Data will be replaced later by API (Retrofit)
+
 
     Column(
         modifier = modifier
@@ -82,7 +175,7 @@ fun ProductListScreenContent(navController: NavController, modifier: Modifier = 
             .padding(horizontal = 16.dp)
     ) {
 
-        // TOP BAR WITH BACK ARROW + TITLE
+        // TITLE BAR
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -106,7 +199,7 @@ fun ProductListScreenContent(navController: NavController, modifier: Modifier = 
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.width(48.dp)) // balances the arrow
+            Spacer(modifier = Modifier.width(48.dp))
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -116,14 +209,13 @@ fun ProductListScreenContent(navController: NavController, modifier: Modifier = 
             value = "",
             onValueChange = {},
             placeholder = { Text("Search") },
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // CATEGORY CHIPS WITH SMALLER TEXT
+        // CATEGORY CHIPS
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             categories.forEach { category ->
                 FilterChip(
@@ -133,8 +225,7 @@ fun ProductListScreenContent(navController: NavController, modifier: Modifier = 
                         Text(
                             text = category,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif,
-                            maxLines = 1
+                            fontFamily = FontFamily.Serif
                         )
                     },
                     shape = RoundedCornerShape(12.dp),
@@ -223,49 +314,10 @@ fun ProductListScreenContent(navController: NavController, modifier: Modifier = 
 }
 
 
-@Composable
-fun BottomBar(navController: NavController, currentRoute: String) {
-
-    NavigationBar(
-        containerColor = Color.White,
-        tonalElevation = 0.dp
-    ) {
-
-        NavigationBarItem(
-            selected = currentRoute == "home",
-            onClick = { navController.navigate("home") },
-            icon = { Icon(Icons.Filled.Home, contentDescription = "Home") },
-            label = { Text("Home") }
-        )
-
-        NavigationBarItem(
-            selected = currentRoute == "products",
-            onClick = { navController.navigate("products") },
-            icon = { Icon(Icons.Outlined.List, contentDescription = "Products") },
-            label = { Text("Products") }
-        )
-
-        NavigationBarItem(
-            selected = currentRoute == "cart",
-            onClick = { navController.navigate("cart_screen") },
-            //onClick = { navController.navigate("cart") },
-            icon = { Icon(Icons.Outlined.ShoppingCart, contentDescription = "Cart") },
-            label = { Text("Cart") }
-        )
-
-        NavigationBarItem(
-            selected = currentRoute == "profile",
-            onClick = { navController.navigate("profile") },
-            icon = { Icon(Icons.Outlined.Person, contentDescription = "Profile") },
-            label = { Text("Profile") }
-        )
-    }
-}
+*/
 
 
-data class Product(
-    val name: String,
-    val description: String,
-    val price: String,
-    val imageRes: Int
-)
+// -----------------------------------------------------------------------------------------------
+// MODEL
+// -----------------------------------------------------------------------------------------------
+

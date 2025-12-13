@@ -14,6 +14,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,14 +24,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.e_commerce.components.BottomBar
 import com.example.e_commerce.navigation.Screen
+import com.example.e_commerce.viewmodel.AppViewModel
 
 
 @Composable
-fun HomeScreen(navController: NavController) {
-
+fun HomeScreen(navController: NavController,
+               viewModel: AppViewModel
+) {
+    val user by viewModel.currentUser.collectAsState(initial = null)
     Scaffold(
-        bottomBar = { BottomBar(navController, currentRoute = "home") }
+        bottomBar = { BottomBar(navController, currentRoute = Screen.Home.route) }
     ) { paddingValues ->
 
         Column(
@@ -50,9 +56,8 @@ fun HomeScreen(navController: NavController) {
             Spacer(modifier = Modifier.height(64.dp))
 
             Text(
-                text = "Welcom,Inoubi",
-                fontSize = 26.sp,
-                color = Color.Black
+                text = "Welcome, ${user?.fullName ?: "Guest"}",
+                fontSize = 26.sp
             )
 
             Spacer(modifier = Modifier.height(8.dp))
